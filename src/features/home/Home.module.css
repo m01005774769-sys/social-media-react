@@ -1,0 +1,12 @@
+.p{
+    color:#4A586C;
+}
+.border{
+    border-color: #DBE2F8;
+}
+.div{
+    background-color: #F2F6FF;
+    border: 2px solid #E3E9FE;
+    border-radius: 1rem;
+    width: 30%;
+}
