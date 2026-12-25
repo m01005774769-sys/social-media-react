@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from "react-router-dom"
+import { createBrowserRouter, createHashRouter, RouterProvider } from "react-router-dom"
 import Layout from "./component/layout/Layout"
 import Home from "./features/home/Home"
 import Profile from "./profile/Profile"
@@ -12,7 +12,7 @@ import PostDetails from "./features/posts/postDetails/PostDetails"
 
 
 export default function App() {
- const routers =  createBrowserRouter([
+ const routers =  createHashRouter([
   {path:'/', element: <MainRouting><Home></Home></MainRouting>},
   {path:'/', element: <Layout></Layout>, children:[
     
