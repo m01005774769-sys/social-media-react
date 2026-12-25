@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react"
-import { getFeed } from "./api.feed"
-import type { Post } from "./Feed.interface"
+
+import { getFeed } from "./api/api.feed"
 import FeedItem from "./FeedItem"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "react-toastify"
@@ -12,6 +11,9 @@ import {
 } from "react-icons/lu";
 import Loading from "../loading/Loading"
 import CreatePost from "../features/posts/Create-Post/CreatePost"
+import { useState } from "react";
+import UserPosts from "../features/posts/getUserPosts/UserPosts";
+import { Decoded } from "../profile/decodeFun";
 
 
 export default function Feed() {
@@ -37,7 +39,7 @@ export default function Feed() {
 // useEffect(()=>{
 //     getFeedFunc()
 //   },[])
-
+const [active , setActive] = useState('feed')
 const token = localStorage.getItem('userToken')
 const{data,isLoading,isError,error} = useQuery({queryKey:["getFeed"],queryFn:getFeed,
   enabled:!!token //هنا بربط شرط ظهور الداتا بان يكون عندي توكين
@@ -51,30 +53,32 @@ if (isError)
   return (
     <>
     <div className="flex gap-5 items-start">
- <div className="bg-white border border-gray-200 rounded-lg shadow-sm w-60 my-10 overflow-hidden ">
+    <div className="bg-white border border-gray-200 rounded-lg shadow-sm w-60 my-10 overflow-hidden ">
       <div className="flex m-5 text-xl font-bold">
         <LuNewspaper/>
-        <h3 className="ms-2 ">Feed</h3>
+        <button onClick={()=>setActive('feed')} className="ms-2 cursor-pointer">Feed </button>
       </div>
       <div className="flex m-5 text-xl font-bold">
         <LuSparkles />
-        <h3 className="ms-2 ">My Posts</h3>
+        <button  onClick={()=>setActive('myPosts')} className="ms-2 cursor-pointer">My Posts</button>
       </div>
       <div className="flex m-5 text-xl font-bold">
         <LuGlobe />
-        <h3 className="ms-2 ">Community</h3>
+        <button onClick={()=>setActive('community')}  className="ms-2  ">Community</button>
       </div>
       <div className="flex m-5 text-xl font-bold">
         <LuBookmark />
-        <h3 className="ms-2 ">Saved</h3>
+        <button  onClick={()=>setActive('saved')} className="ms-2 ">Saved</button>
       </div>
     </div>
 <div>
   <CreatePost></CreatePost>
-  {data?.data?.posts.map((post)=><FeedItem key={post._id} item = {post} ></FeedItem> )}
+  {active === 'feed' && 
+  data?.data?.posts.map((post)=><FeedItem key={post._id} item = {post} ></FeedItem> )}
+  {active === 'myPosts' &&
+  <UserPosts id={Decoded()}/>
+   }
 </div>
-    
-
     </div>
    
     </>

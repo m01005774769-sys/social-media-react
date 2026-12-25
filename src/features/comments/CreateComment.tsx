@@ -1,18 +1,26 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { CreatComment } from "./Createcomment.api";
-import { getProfile } from "../../profile/profile.api";
+import { getMyProfile } from "../../profile/myProfile.api";
 import { useQuery } from "@tanstack/react-query";
+import { IoIosCloseCircleOutline } from "react-icons/io";
 
 export default function CreateComment({id}: { id: string})
  {
   const [content, setContent] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [reviewImag, setReviewImage] = useState("");
+  const quary = useQueryClient()
 
-  const { data } = useQuery({queryKey: ["profile"],queryFn: getProfile,});
+  const { data } = useQuery({queryKey: ["profile"],queryFn: getMyProfile}); //ندهت عليها هنا عشان اخدت منها داتا 
 
-  const {data: commentData,mutate } = useMutation({ mutationFn: CreatComment });
+  const {data: commentData,mutate } = useMutation({ mutationFn: CreatComment,
+    onSuccess:()=>{
+      cancel()
+       quary.invalidateQueries({queryKey:['getFeed']}) //عشان يحدث لي الصفحه بعد ما عملت كومنت  اللي هي عدد الكومنتات يزيد
+       quary.invalidateQueries({queryKey: ["comment", id]}) //  عشان يحدث لي ظهور الكومنتات الجديده تلقائي
+    }
+   });
   console.log(commentData)
 
   function getContent(e: React.ChangeEvent<HTMLTextAreaElement>) {
@@ -34,9 +42,18 @@ export default function CreateComment({id}: { id: string})
     formData.append('image',image)
     mutate({id,formData})
   }
+  function cancel(){
+   setContent('')
+   setReviewImage('')
+   setImage(null)
+  }
+  function close(){
+       setReviewImage ('')
+       setImage(null)
+    }
   return (
     <div>
-      <div className="flex items-start gap-4 w-full">
+      <div className="flex items-start gap-4 w-full mt-4">
         <img
           src= {data?.data?.user?.photo}
           alt="profile"
@@ -44,23 +61,26 @@ export default function CreateComment({id}: { id: string})
         />
 
         <div className="flex-1 bg-[#f0f2f4] border border-[#dfe7f3] rounded-3xl p-4">
-          <textarea
+          <textarea value={content}
             onChange={getContent}
             placeholder={`Comment as ${data?.data?.user?.name}...`}
             className="w-full h-16 bg-transparent resize-none outline-none
           placeholder:text-[#617797] text-lg px-2"
           />
-          {reviewImag && <img src={reviewImag} className="w-40 rounded-xl" />}
+          {reviewImag && <div className = 'relative'>
+            <img src={reviewImag} className="w-40 rounded-xl" />
+          <IoIosCloseCircleOutline onClick={close} className="absolute top-3 left-2 text-2xl cursor-pointer" />
+          </div> }
           <input
             onChange={getImage}
             type="file"
-            id="fileImag"
+            id={id}
             className="hidden"
           />
 
           <div className="flex items-center justify-between">
             <div className="flex">
-              <label htmlFor="fileImag">
+              <label htmlFor={id}>
                 <svg
                   className="mr-4 cursor-pointer hover:text-gray-700 border rounded-full p-1 h-7"
                   xmlns="http://www.w3.org/2000/svg"
@@ -113,10 +133,6 @@ export default function CreateComment({id}: { id: string})
             </button>
           </div>
         </div>
-      </div>
-
-      <div className="text-blue-600 font-semibold text-sm mt-3 cursor-pointer hover:underline">
-        View all comments
       </div>
     </div>
   );

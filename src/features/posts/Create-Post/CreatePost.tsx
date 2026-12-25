@@ -1,14 +1,19 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useState } from "react"
 import { IoIosCloseCircleOutline } from "react-icons/io";
 import { addPost } from "./CreatPost.api";
 import { toast } from "react-toastify";
+import {getMyProfile} from '../../../profile/myProfile.api'
+import { FaEarthAmericas } from "react-icons/fa6";
+import { MdOutlineKeyboardArrowDown } from "react-icons/md";
 
 export default function CreatePost() {
     const [body, setBody] = useState('')
     const[image, setImage] = useState<File|null>(null)
     const[reviewImag, setReviewImage] = useState('')
     const quary = useQueryClient()
+    const {data}= useQuery({queryKey:['profile'],queryFn:getMyProfile})
+    const{photo,name} = data.data.user
     const{mutate,isPending} = useMutation({mutationFn:addPost,
         onSuccess:()=>{
             closeButt()
@@ -49,7 +54,37 @@ export default function CreatePost() {
     <div className="mt-10">
   {/* component */}
   <style dangerouslySetInnerHTML={{__html: "\n  body {background:white !important;}\n" }} />
+
   <div className="editor mx-auto  flex flex-col text-gray-800 border border-gray-300 p-4 shadow-lg rounded-xl ">
+    <div className="flex gap-3">
+      <img
+          src= {photo}
+          alt="profile"
+          className="size-12 rounded-full object-cover"
+        />
+       <div>
+         <h3 className="font-bold text-xl">{name}</h3>
+       <div className="relative w-40">
+ <div className="relative">
+  <FaEarthAmericas className="absolute left-3 top-6" />
+  <select
+    className="h-10 w-full my-3 cursor-pointer appearance-none rounded-full
+               border-none bg-slate-100 pl-12 pr-10 text-base
+               text-slate-700 outline-none hover:bg-slate-200"
+  >
+    <option value="public">Public</option>
+    <option value="friends">Followers</option>
+    <option value="private">Only me</option>
+  </select>
+  <MdOutlineKeyboardArrowDown className="absolute left-27 top-6" />
+ </div>
+
+ 
+</div>
+       </div>
+    </div>
+       
+
     <textarea value={body} onChange={getBody} className="description bg-gray-100 sec p-3 h-25 border border-gray-300 outline-none" spellCheck="false" placeholder="Describe everything about this post here" />
    {reviewImag && <div className = 'relative'>
     <img src={reviewImag} className="rounded-xl max-h-60 object-cover mt-2  w-full"/>

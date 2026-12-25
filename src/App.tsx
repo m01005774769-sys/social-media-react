@@ -7,7 +7,7 @@ import Feed from "./feed/Feed"
 import Notification from "./notification/Notification"
 import ProtectRouter from "./component/ui/ProtectRouter"
 import MainRouting from "./component/ui/MainRouting"
-
+import PostDetails from "./features/posts/postDetails/PostDetails"
 
 
 
@@ -16,9 +16,11 @@ export default function App() {
   {path:'/', element: <MainRouting><Home></Home></MainRouting>},
   {path:'/', element: <Layout></Layout>, children:[
     
-    {path:'profile', element:<ProtectRouter><Profile></Profile></ProtectRouter>},
+    {path:'profile/:id', element:<ProtectRouter><Profile></Profile></ProtectRouter>},
     {path:'feed', element:<ProtectRouter><Feed></Feed></ProtectRouter>},
     {path:'notification', element:<ProtectRouter><Notification></Notification></ProtectRouter>},
+    {path:'PostDetails/:id', element:<ProtectRouter><PostDetails></PostDetails></ProtectRouter>},
+   
 
   ] },
   

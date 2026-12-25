@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 import { NavbarCom } from "./Navbar";
-import Footer from "./Footer";
+
 
 
 export default function Layout() {
@@ -9,7 +9,7 @@ export default function Layout() {
      <NavbarCom></NavbarCom>
      <div className="container">
       <Outlet></Outlet>
-      <Footer></Footer>
+   
      </div>
     </div>
   )
